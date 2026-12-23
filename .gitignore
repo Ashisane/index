@@ -1,0 +1,12 @@
+# Personal data and local seeded build
+data/
+index.local.html
+
+# Vercel / OS / Editor
+.vercel/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
