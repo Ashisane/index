@@ -896,6 +896,9 @@
       width: 100%;
       max-width: 860px;
       margin: 0 auto;
+    }
+
+    .view-container.animate-enter {
       animation: viewEnter 200ms var(--ease-out) both;
     }
 
@@ -3805,10 +3808,13 @@
         });
       }
 
+      let pendingViewAnim = true;
+
       function switchView(nextView) {
         if ((nextView !== 'list' && nextView !== 'board') || state.activeView === nextView) return;
         closeCtxMenu();
         state.activeView = nextView;
+        pendingViewAnim = true;
         positionViewThumb();
         renderSidebar();
         renderMain();
@@ -3921,6 +3927,7 @@
         ui.editingListTitle = false;
         appEl.classList.remove('mobile-sidebar-open');
         closeCtxMenu();
+        pendingViewAnim = true;
         positionViewThumb();
         renderSidebar();
         renderMain();
@@ -3937,6 +3944,7 @@
         ui.boardQuickAddColId = null;
         appEl.classList.remove('mobile-sidebar-open');
         closeCtxMenu();
+        pendingViewAnim = true;
         positionViewThumb();
         renderSidebar();
         renderMain();
@@ -4265,7 +4273,9 @@
           ${!query && ui.filter === 'all' ? `<div class="add-phase-bar"><button class="add-phase-btn" type="button" id="addPhaseBottomBtn">${ICONS.plus}<span>Add phase</span></button></div>` : ''}`;
         }
 
-        viewportEl.innerHTML = `<div class="view-container">
+        const animClass = pendingViewAnim ? 'animate-enter' : '';
+        pendingViewAnim = false;
+        viewportEl.innerHTML = `<div class="view-container ${animClass}">
           <div class="list-header">
             <div class="list-title-row">
               <div class="title-edit-wrap">${titleHtml}</div>
@@ -4537,6 +4547,17 @@
       }
 
       function renderBoardView(board) {
+        const prevBoardScroll = document.getElementById('boardScroll');
+        const prevScrollLeft = prevBoardScroll ? prevBoardScroll.scrollLeft : 0;
+        const prevColScroll = {};
+        if (prevBoardScroll) {
+          prevBoardScroll.querySelectorAll('[data-col-body]').forEach((el) => {
+            prevColScroll[el.getAttribute('data-col-body')] = el.scrollTop;
+          });
+        }
+        const animClass = pendingViewAnim ? 'animate-enter' : '';
+        pendingViewAnim = false;
+
         const titleHtml = ui.editingBoardTitle
           ? `<input class="board-title-input" id="boardTitleInput" type="text" value="${esc(board.title)}" maxlength="100">`
           : `<h1 class="board-title" id="boardTitleHeading" title="Double-click to rename">${esc(board.title)}</h1>
@@ -4579,7 +4600,7 @@
           </section>`;
         }).join('');
 
-        viewportEl.innerHTML = `<div class="view-container board-container">
+        viewportEl.innerHTML = `<div class="view-container board-container ${animClass}">
           <div class="board-topbar">
             <div class="title-edit-wrap">${titleHtml}</div>
             <div class="board-controls">
@@ -4594,6 +4615,15 @@
             </div>
           </div>
         </div>`;
+
+        const nextBoardScroll = document.getElementById('boardScroll');
+        if (nextBoardScroll) {
+          if (prevScrollLeft) nextBoardScroll.scrollLeft = prevScrollLeft;
+          nextBoardScroll.querySelectorAll('[data-col-body]').forEach((el) => {
+            const k = el.getAttribute('data-col-body');
+            if (prevColScroll[k]) el.scrollTop = prevColScroll[k];
+          });
+        }
 
         bindBoardStaticEvents(board);
         focusTransientInputs();
@@ -4812,6 +4842,11 @@
         d.ghost.style.transform = `translate3d(${destRect.left}px, ${destRect.top}px, 0) scale(1) rotate(0deg)`;
 
         setTimeout(() => {
+          const destParent = d.placeholder?.parentElement;
+          if (destParent && d.sourceEl) {
+            destParent.insertBefore(d.sourceEl, d.placeholder);
+            d.sourceEl.classList.remove('drag-source-hidden');
+          }
           d.ghost?.remove();
           d.placeholder?.remove();
 
@@ -4827,11 +4862,16 @@
           card.updatedAt = Date.now();
           destCards.splice(idx, 0, card);
           destCards.forEach((c, i) => { c.order = i; });
-          if (oldColId !== d.targetColId) reindexColumnCards(board, oldColId);
+          if (oldColId !== d.targetColId) {
+            reindexColumnCards(board, oldColId);
+            const oldCountEl = viewportEl.querySelector(`.board-col[data-board-col="${CSS.escape(oldColId)}"] .board-col-count`);
+            const newCountEl = viewportEl.querySelector(`.board-col[data-board-col="${CSS.escape(d.targetColId)}"] .board-col-count`);
+            if (oldCountEl) oldCountEl.textContent = String(getColumnCards(board, oldColId).length);
+            if (newCountEl) newCountEl.textContent = String(destCards.length);
+          }
 
           board.updatedAt = Date.now();
           saveState();
-          renderBoardView(board);
         }, 175);
       });
 

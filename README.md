@@ -1,21 +1,62 @@
-# Index
+<p align="center">
+  <img src="./assets/logo.svg" alt="Index logo" width="60" height="60" />
+</p>
 
-Single-file HTML checklist and Kanban workspace backed by browser storage (`localStorage` + `IndexedDB`). Zero build step, zero backend.
+<h1 align="center">Index</h1>
 
-## Usage
+<p align="center">
+  Single-file HTML checklist &amp; Kanban workspace stored locally in the browser. Zero build step, zero backend.
+</p>
 
-- **Local**: Open `index.html` in a browser and bookmark it.
-- **Vercel**: Import this repository in Vercel with default settings (static, no build command, output directory `.`).
+<p align="center">
+  <a href="https://todo-swart-alpha-85.vercel.app"><strong>Live Site →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#json-format">JSON Format</a>
+  &nbsp;·&nbsp;
+  <a href="#usage">Usage</a>
+  &nbsp;·&nbsp;
+  <a href="#shortcuts">Shortcuts</a>
+</p>
+
+<br />
+
+<p align="center">
+  <img src="./assets/screenshot-list-dark.png" alt="Index checklist view (dark theme)" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./assets/screenshot-board-dark.png" alt="Index Kanban board view (dark theme)" width="100%" />
+    </td>
+    <td width="50%">
+      <img src="./assets/screenshot-list-light.png" alt="Index checklist view (light theme)" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Kanban Board — pointer drag &amp; drop, no checkboxes</sub></td>
+    <td align="center"><sub>Light Theme — checklist with tri-state phases</sub></td>
+  </tr>
+</table>
 
 ## Features
 
-- **Lists**: Phases and optional subgroups with tri-state cascading checkboxes, inline editing (list, phase, group, and item titles), search (`/`), and filters (`All` / `Active` / `Done`).
-- **Boards**: Separate Kanban data structure (no checkboxes) with editable columns, card notes/tags, and pointer-based drag-and-drop reordering across columns.
-- **Cross-transfer**: One-way `Copy` or `Move` from todo items, phases, or subgroups to a board column, and from cards or columns back to a list phase.
-- **JSON Import / Export**: Paste JSON, drop `.json` files onto the window, export lists with progress, or copy the canonical schema with one click.
-- **UI**: Light and dark themes, custom right-click context menus with submenus, floating scrollbars, live date/time, and `Ctrl+K` (`⌘K`) command search.
+- **Structured Lists** — Phases and optional subgroups with tri-state cascading checkboxes, inline renaming (list, phase, group, and item titles), search (`/`), and filters (`All` / `Active` / `Done`).
+- **Separate Kanban Boards** — Decoupled data structure with editable columns, card notes & tags, card editor modal, and pointer-based drag-and-drop with live placeholder slots and zero-flicker drops.
+- **Cross-Transfer** — One-way `Copy` or `Move` from todo items, phases, or subgroups into any board column, and from cards or columns back into any list phase.
+- **JSON Import / Export** — Paste JSON, drag `.json` files anywhere on the window, export lists with progress, or copy the canonical schema in one click.
+- **Polish** — Dark & light themes, custom right-click context menus with flyout submenus, floating pill scrollbars, live date/time, and `Ctrl+K` (`⌘K`) command search.
+- **Local Persistence** — Saved via `localStorage` + `IndexedDB` mirror with no account or server required.
+
+## Usage
+
+- **Web**: Open [todo-swart-alpha-85.vercel.app](https://todo-swart-alpha-85.vercel.app).
+- **Local single file**: Download or open `index.html` directly in your browser and bookmark it (`file:///...`).
+- **Deploy your own on Vercel**: Import this repository with default static settings — no build command, output directory `.` (`vercel.json` included).
 
 ## JSON Format
+
+Click **Copy format** inside the app to copy this template for an AI or script, then paste or drop the resulting `.json` back in:
 
 ```json
 {
@@ -44,7 +85,7 @@ Single-file HTML checklist and Kanban workspace backed by browser storage (`loca
 
 | Key | Action |
 | --- | --- |
-| `Ctrl+K` / `⌘K` | Quick search / commands |
+| `Ctrl+K` / `⌘K` | Quick search &amp; commands |
 | `/` | Filter list items |
 | `Alt+B` | Switch List / Board |
 | `Alt+T` | Toggle theme |
@@ -52,4 +93,4 @@ Single-file HTML checklist and Kanban workspace backed by browser storage (`loca
 
 ## Privacy
 
-Personal JSON files under `data/` and `index.local.html` are gitignored. All runtime data stays in the browser.
+Personal JSON files under `data/` and `index.local.html` are gitignored and excluded by `.vercelignore`. All runtime state stays strictly in the browser.

@@ -1,5 +1,6 @@
 data/
 index.local.html
+assets/
 .git/
 .gitignore
 README.md
